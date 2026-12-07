@@ -14,16 +14,16 @@ REPO = Path(__file__).resolve().parent.parent
 
 CSS = """
 @page { size: Letter; }
-body { font-family: Caladea, Cambria, Georgia, serif; font-size: 10.2pt; line-height: 1.25;
-       color: #111; margin: 0; }
-h1 { font-variant: small-caps; font-weight: normal; font-size: 23pt; letter-spacing: .5px; text-align: center;
-     margin: 0 0 2px; }
-.contact { text-align: center; font-size: 9.6pt; margin-bottom: 6px; }
+body { font-family: Caladea, Cambria, Georgia, serif; font-size: 10.2pt; line-height: 1.23; color: #111; margin: 0; }
+h1 { font-variant: small-caps; font-weight: normal; font-size: 27pt; letter-spacing: .5px; text-align: center;
+     margin: 0 0 1px; line-height: 1.1; }
+.contact { text-align: center; font-size: 10pt; margin-bottom: 4px; }
 a { color: #1a3d8f; text-decoration: none; }
-h2 { font-size: 11.5pt; font-weight: normal; font-variant: small-caps; border-bottom: .8px solid #111;
-     margin: 10px 0 4px; padding-bottom: 1px; }
-.row { display: flex; justify-content: space-between; }
-.org { font-weight: bold; }
+h2 { font-size: 13.5pt; font-weight: normal; font-variant: small-caps; border-bottom: .8px solid #111;
+     margin: 8px 0 3px; padding-bottom: 1px; line-height: 1.15; }
+.row { display: flex; justify-content: space-between; align-items: baseline; }
+.org { font-weight: bold; font-size: 11pt; }
+.when { font-weight: bold; font-size: 10.4pt; }
 .role, .sub { font-style: italic; }
 .entry { margin-bottom: 6px; }
 ul { margin: 1px 0 0; padding-left: 16px; }
@@ -81,14 +81,14 @@ def render_html(spec: dict, profile: dict) -> str:
 
     # Experience before education: 4+ years in, experience is the stronger lead.
     section("Experience", spec.get("experience"), lambda e:
-            f"<div class='row'><span class='org'>{_e(e['company'])}</span><span class='org'>{_e(e.get('dates'))}</span></div>"
+            f"<div class='row'><span class='org'>{_e(e['company'])}</span><span class='when'>{_e(e.get('dates'))}</span></div>"
             f"<div class='row'><span class='role'>{_e(e['title'])}</span><span class='sub'>{_e(e.get('location'))}</span></div>")
     section("Projects", spec.get("projects"), lambda p:
             f"<div class='row'><span class='org'>{_e(p['name'])}</span>"
             + (f"<span><a href='{_e(p['link'])}'>{_e(p.get('link_label', 'GitHub'))}</a></span>" if p.get("link") else "")
             + "</div>")
     section("Education", spec.get("education"), lambda e:
-            f"<div class='row'><span class='org'>{_e(e['school'])}</span><span class='org'>{_e(e.get('location'))}</span></div>"
+            f"<div class='row'><span class='org'>{_e(e['school'])}</span><span class='when'>{_e(e.get('location'))}</span></div>"
             f"<div class='row'><span class='role'>{_e(e['degree'])}</span><span class='sub'>{_e(e.get('dates'))}</span></div>"
             + _bullets([{"text": n} for n in e.get("notes", [])]))
     if spec.get("skills"):
