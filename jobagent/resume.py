@@ -14,20 +14,20 @@ REPO = Path(__file__).resolve().parent.parent
 
 CSS = """
 @page { size: Letter; }
-body { font-family: Caladea, Cambria, Georgia, serif; font-size: 9.8pt; line-height: 1.2;
+body { font-family: Caladea, Cambria, Georgia, serif; font-size: 10.2pt; line-height: 1.25;
        color: #111; margin: 0; }
 h1 { font-variant: small-caps; font-weight: normal; font-size: 23pt; letter-spacing: .5px; text-align: center;
      margin: 0 0 2px; }
 .contact { text-align: center; font-size: 9.6pt; margin-bottom: 6px; }
 a { color: #1a3d8f; text-decoration: none; }
 h2 { font-size: 11.5pt; font-weight: normal; font-variant: small-caps; border-bottom: .8px solid #111;
-     margin: 7px 0 3px; padding-bottom: 1px; }
+     margin: 10px 0 4px; padding-bottom: 1px; }
 .row { display: flex; justify-content: space-between; }
 .org { font-weight: bold; }
 .role, .sub { font-style: italic; }
-.entry { margin-bottom: 4px; }
+.entry { margin-bottom: 6px; }
 ul { margin: 1px 0 0; padding-left: 16px; }
-li { margin: 0; }
+li { margin: 0 0 1px; }
 .skills div { margin: 0 0 1px; }
 .skills b { font-weight: bold; }
 """
