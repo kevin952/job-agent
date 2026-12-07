@@ -1,0 +1,12 @@
+[project]
+name = "job-agent"
+version = "0.1.0"
+description = "Personal job-search agent: discover, filter, score, tailor and track applications"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,10 @@
+# Sample profile for tests (not a real person).
+work_authorization: {needs_sponsorship: true}
+targeting:
+  compensation: {floor_total_usd: 120000, target_total_usd: 200000}
+  company_tiers:
+    tech: {share: 0.7}
+    healthcare: {share: 0.2}
+    other: {share: 0.1}
+job_filters: {max_posting_age_hours: 72, min_fit_score: 70, daily_application_cap: 10, dedupe_window_days: 90}
+application_answers: {willing_to_travel: "yes, up to 50%"}

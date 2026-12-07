@@ -1,0 +1,9 @@
+# Sample fact bank for tests.
+facts:
+  - {id: a, text: "Led go-lives with customer IT teams and traced field failures to root cause", tags: [fde], status: verified}
+  - {id: b, text: "Built Python and Django services on AWS with PostgreSQL", tags: [backend], status: verified}
+  - {id: c, text: "Built Rust services", tags: [backend], status: needs_review}
+skills:
+  languages: [Python, JavaScript]
+  cloud: [AWS, Docker]
+  academic_only: [Kubernetes]
