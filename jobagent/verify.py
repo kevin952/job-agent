@@ -52,8 +52,14 @@ def _fact_index(facts: dict) -> dict[str, dict]:
     return {f["id"]: f for f in facts.get("facts", [])}
 
 
+def _strip_markup(s: str) -> str:
+    """Drop link URLs and bold markers so only the visible words are checked."""
+    return re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s).replace("**", "")
+
+
 def check_claim(text: str, ids: list[str], facts: dict, where: str, rep: Report) -> None:
     """One bullet or one answer sentence-group, with the fact ids it rests on."""
+    text = _strip_markup(text)
     idx = _fact_index(facts)
     if not ids:
         rep.add(where, "no fact ids")

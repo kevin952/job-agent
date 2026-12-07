@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import re
 import subprocess
 from pathlib import Path
 
@@ -13,20 +14,20 @@ REPO = Path(__file__).resolve().parent.parent
 
 CSS = """
 @page { size: Letter; }
-body { font-family: Caladea, Cambria, Georgia, serif; font-size: 10.1pt; line-height: 1.24;
+body { font-family: Caladea, Cambria, Georgia, serif; font-size: 9.8pt; line-height: 1.2;
        color: #111; margin: 0; }
 h1 { font-variant: small-caps; font-weight: normal; font-size: 23pt; letter-spacing: .5px; text-align: center;
      margin: 0 0 2px; }
 .contact { text-align: center; font-size: 9.6pt; margin-bottom: 6px; }
-.contact a { color: #111; text-decoration: none; }
+a { color: #1a3d8f; text-decoration: none; }
 h2 { font-size: 11.5pt; font-weight: normal; font-variant: small-caps; border-bottom: .8px solid #111;
-     margin: 9px 0 4px; padding-bottom: 1px; }
+     margin: 7px 0 3px; padding-bottom: 1px; }
 .row { display: flex; justify-content: space-between; }
 .org { font-weight: bold; }
 .role, .sub { font-style: italic; }
-.entry { margin-bottom: 5px; }
+.entry { margin-bottom: 4px; }
 ul { margin: 1px 0 0; padding-left: 16px; }
-li { margin: 0 0 1px; }
+li { margin: 0; }
 .skills div { margin: 0 0 1px; }
 .skills b { font-weight: bold; }
 """
@@ -36,8 +37,26 @@ def _e(s) -> str:
     return html.escape(str(s or ""))
 
 
+_MDLINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+
+
+def _rich(s) -> str:
+    """Escape, then turn [label](https://...) into a link. Only http(s) URLs are allowed."""
+    out, last = [], 0
+    for m in _MDLINK.finditer(str(s or "")):
+        out.append(_e(s[last:m.start()]))
+        out.append(f'<a href="{_e(m.group(2))}">{_e(m.group(1))}</a>')
+        last = m.end()
+    out.append(_e(str(s or "")[last:]))
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", "".join(out))
+
+
+def _plain(s) -> str:
+    return _MDLINK.sub(r"\1", str(s or "")).replace("**", "")
+
+
 def _bullets(items) -> str:
-    return "<ul>" + "".join(f"<li>{_e(b['text'])}</li>" for b in items) + "</ul>" if items else ""
+    return "<ul>" + "".join(f"<li>{_rich(b['text'])}</li>" for b in items) + "</ul>" if items else ""
 
 
 def render_html(spec: dict, profile: dict) -> str:
@@ -47,8 +66,7 @@ def render_html(spec: dict, profile: dict) -> str:
     for label, key in (("LinkedIn", "linkedin"), ("GitHub", "github")):
         url = (c.get(key) or "").split("#")[0].strip()
         if url and url != "TBD":
-            shown = url.replace("https://", "").replace("www.", "").rstrip("/")
-            links.append(f'<a href="{_e(url)}">{_e(shown)}</a>')
+            links.append(f'<a href="{_e(url)}">{label}</a>')
     contact = " | ".join(x if x and x.startswith("<a") else _e(x) for x in links if x)
 
     out = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>",
@@ -67,7 +85,7 @@ def render_html(spec: dict, profile: dict) -> str:
             f"<div class='row'><span class='role'>{_e(e['title'])}</span><span class='sub'>{_e(e.get('location'))}</span></div>")
     section("Projects", spec.get("projects"), lambda p:
             f"<div class='row'><span class='org'>{_e(p['name'])}</span>"
-            + (f"<span><a href='{_e(p['link'])}' style='color:#111'>{_e(p['link'].replace('https://', ''))}</a></span>" if p.get("link") else "")
+            + (f"<span><a href='{_e(p['link'])}'>{_e(p.get('link_label', 'GitHub'))}</a></span>" if p.get("link") else "")
             + "</div>")
     section("Education", spec.get("education"), lambda e:
             f"<div class='row'><span class='org'>{_e(e['school'])}</span><span class='org'>{_e(e.get('location'))}</span></div>"
@@ -87,11 +105,11 @@ def render_text(spec: dict, profile: dict) -> str:
     lines = [c.get("name", ""), " | ".join(str(c.get(k)) for k in ("location", "phone", "email", "linkedin", "github") if c.get(k)), ""]
     for e in spec.get("experience", []):
         lines += [f"{e['company']} — {e['title']} ({e.get('dates', '')}, {e.get('location', '')})"]
-        lines += [f"- {b['text']}" for b in e.get("bullets", [])] + [""]
+        lines += [f"- {_plain(b['text'])}" for b in e.get("bullets", [])] + [""]
     for p in spec.get("projects", []):
-        lines += [f"{p['name']} {p.get('link', '')}"] + [f"- {b['text']}" for b in p.get("bullets", [])] + [""]
+        lines += [f"{p['name']} {p.get('link', '')}"] + [f"- {_plain(b['text'])}" for b in p.get("bullets", [])] + [""]
     for e in spec.get("education", []):
-        lines += [f"{e['school']} — {e['degree']} ({e.get('dates', '')})"] + [f"- {n}" for n in e.get("notes", [])] + [""]
+        lines += [f"{e['school']} — {e['degree']} ({e.get('dates', '')})"] + [f"- {_plain(n)}" for n in e.get("notes", [])] + [""]
     for g, items in (spec.get("skills") or {}).items():
         lines.append(f"{g}: {', '.join(map(str, items))}")
     return "\n".join(lines).strip() + "\n"
