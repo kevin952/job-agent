@@ -108,6 +108,22 @@ def cmd_track(args) -> int:
     return 0
 
 
+def cmd_resume(args) -> int:
+    """Verify a resume spec and render it. Exit 1 if the verifier or the one-page check fails."""
+    import yaml
+    from pathlib import Path
+    from .resume import build
+    st = load_settings(data_dir())
+    spec = yaml.safe_load(Path(args.spec).read_text())
+    out = Path(args.out) if args.out else Path(args.spec).parent
+    rep, pdf = build(spec, st.profile, st.facts, out)
+    for i in rep.issues:
+        print(f"FAIL {i}")
+    if rep.ok:
+        print(f"OK {pdf} (facts used: {', '.join(rep.facts_used)})")
+    return 0 if rep.ok else 1
+
+
 def cmd_report(_args) -> int:
     tr = Tracker(data_dir())
     tr.mark_ghosted()
@@ -136,6 +152,10 @@ def main(argv=None) -> int:
     t.add_argument("--note")
     t.set_defaults(fn=cmd_track)
     sub.add_parser("report").set_defaults(fn=cmd_report)
+    rs = sub.add_parser("resume")
+    rs.add_argument("spec")
+    rs.add_argument("--out")
+    rs.set_defaults(fn=cmd_resume)
     a = p.parse_args(argv)
     return a.fn(a)
 

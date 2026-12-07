@@ -3,7 +3,13 @@ facts:
   - {id: a, text: "Led go-lives with customer IT teams and traced field failures to root cause", tags: [fde], status: verified}
   - {id: b, text: "Built Python and Django services on AWS with PostgreSQL", tags: [backend], status: verified}
   - {id: c, text: "Built Rust services", tags: [backend], status: needs_review}
+  - {id: d, text: "Virtual sitting lets one sitter monitor 20 patient rooms", tags: [product], status: verified}
+  - {id: e, text: "Designed a telemetry redesign projected to cut use ~87% from a 5.5 GB/month baseline", tags: [platform], status: projection}
 skills:
   languages: [Python, JavaScript]
   cloud: [AWS, Docker]
   academic_only: [Kubernetes]
+titles:
+  employer: Acme Health
+  resume_title: Software Engineer
+  banned_words: [Senior, promoted]

@@ -41,8 +41,9 @@ fake profile.
 
 ## Status
 
-- [x] Discovery, filters, scoring, daily pick, tracker, grading (68 tests)
-- [ ] Fact-grounded resume tailoring + verifier
+- [x] Discovery, filters, scoring, daily pick, tracker, grading (90 tests total)
+- [x] Resume verifier (catches 16/16 planted false claims) and one-page PDF rendering
+- [ ] Claude-driven tailoring per job
 - [ ] Form filling against mock Greenhouse / Lever / Ashby forms
 - [ ] Reply classification from email (read-only)
 - [ ] Weekly review report
